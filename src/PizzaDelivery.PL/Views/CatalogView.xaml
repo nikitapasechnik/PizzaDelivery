@@ -1,0 +1,99 @@
+<UserControl x:Class="PizzaDelivery.PL.Views.CatalogView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:v="clr-namespace:PizzaDelivery.PL.Views">
+ <StackPanel>
+  <Border Background="{StaticResource Forest}" CornerRadius="16" Margin="0,0,20,20">
+   <Grid Height="170" ClipToBounds="True">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+    <StackPanel Margin="24,0" VerticalAlignment="Center">
+     <TextBlock Text="Меню пиццерии" Foreground="White" FontSize="36" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,12"/>
+     <Button Content="Собрать свою пиццу" Style="{StaticResource Action}" HorizontalAlignment="Left"
+      Command="{Binding DataContext.NavigateCommand,RelativeSource={RelativeSource AncestorType={x:Type v:ShellView}}}"
+      CommandParameter="builder"/>
+    </StackPanel>
+    <Border Grid.Column="1" CornerRadius="0,16,16,0">
+     <Border.Background>
+      <ImageBrush ImageSource="/Images/margherita.jpg" Stretch="UniformToFill"/>
+     </Border.Background>
+    </Border>
+   </Grid>
+  </Border>
+  <ListBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" BorderThickness="0" Background="Transparent" Margin="0,0,0,16"
+   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+   <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+   <ListBox.ItemContainerStyle>
+    <Style TargetType="ListBoxItem">
+     <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+     <Setter Property="FontWeight" Value="SemiBold"/>
+     <Setter Property="Cursor" Value="Hand"/>
+     <Setter Property="Template">
+      <Setter.Value>
+       <ControlTemplate TargetType="ListBoxItem">
+        <Border x:Name="Tab" CornerRadius="18" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}"
+         BorderThickness="1" Padding="16,8" Margin="0,0,7,3">
+         <ContentPresenter VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="Background" Value="{StaticResource Soft}"/></Trigger>
+         <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tab" Property="Background" Value="{StaticResource Forest}"/><Setter Property="Foreground" Value="White"/></Trigger>
+         <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tab" Property="BorderBrush" Value="#B3643B"/></Trigger>
+        </ControlTemplate.Triggers>
+       </ControlTemplate>
+      </Setter.Value>
+     </Setter>
+    </Style>
+   </ListBox.ItemContainerStyle>
+  </ListBox>
+  <ItemsControl ItemsSource="{Binding VisibleCards}">
+   <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+   <ItemsControl.ItemTemplate>
+    <DataTemplate>
+     <Border Style="{StaticResource Panel}" Padding="0" Width="267" Margin="0,0,15,16">
+      <StackPanel>
+       <Border Height="154" CornerRadius="13,13,0,0">
+        <Border.Style>
+         <Style TargetType="Border">
+          <Setter Property="Background" Value="{StaticResource Soft}"/>
+          <Style.Triggers>
+           <DataTrigger Binding="{Binding Card.Photo}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+          </Style.Triggers>
+         </Style>
+        </Border.Style>
+        <Border CornerRadius="13,13,0,0">
+         <Border.Background><ImageBrush ImageSource="{Binding Card.Photo}" Stretch="UniformToFill"/></Border.Background>
+        </Border>
+       </Border>
+       <StackPanel Margin="14">
+        <TextBlock Text="{Binding Card.Name}" Style="{StaticResource Heading}" FontSize="17" Height="44"
+         TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0"/>
+        <TextBlock Text="{Binding Card.Description}" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
+         TextTrimming="CharacterEllipsis" Height="42"/>
+        <DockPanel Margin="0,8,0,10">
+         <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Card.Product.Variants}" SelectedItem="{Binding Variant}"
+          DisplayMemberPath="Size" Width="90" Style="{StaticResource Select}" AutomationProperties.Name="Размер порции"/>
+         <TextBlock Text="{Binding Price,StringFormat={}{0:0.##} ₽}" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <Grid>
+         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+         <Button Content="В корзину" Command="{Binding MoreCommand}" Style="{StaticResource Action}"
+          Visibility="{Binding CanAdd,Converter={StaticResource Show}}"/>
+         <Border Background="{StaticResource Soft}" CornerRadius="9" Margin="0,0,7,0" Visibility="{Binding InCart,Converter={StaticResource Show}}">
+          <Grid>
+           <Grid.ColumnDefinitions><ColumnDefinition Width="35"/><ColumnDefinition/><ColumnDefinition Width="35"/></Grid.ColumnDefinitions>
+           <Button Content="−" AutomationProperties.Name="Уменьшить количество" Command="{Binding LessCommand}" Style="{StaticResource Secondary}" Margin="0" Padding="4"/>
+           <TextBlock Grid.Column="1" Text="{Binding Count}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/>
+           <Button Grid.Column="2" Content="+" AutomationProperties.Name="Увеличить количество" Command="{Binding MoreCommand}" Style="{StaticResource Secondary}" Margin="0" Padding="4"/>
+          </Grid>
+         </Border>
+         <Button Grid.Column="1" Content="Настроить" Command="{Binding CustomizeCommand}" Style="{StaticResource Secondary}"
+          Visibility="{Binding Card.CanCustomize,Converter={StaticResource Show}}" Margin="0"/>
+        </Grid>
+       </StackPanel>
+      </StackPanel>
+     </Border>
+    </DataTemplate>
+   </ItemsControl.ItemTemplate>
+  </ItemsControl>
+ </StackPanel>
+</UserControl>

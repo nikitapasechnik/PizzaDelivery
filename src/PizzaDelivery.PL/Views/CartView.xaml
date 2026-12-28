@@ -1,0 +1,106 @@
+<UserControl x:Class="PizzaDelivery.PL.Views.CartView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:v="clr-namespace:PizzaDelivery.PL.Views">
+ <StackPanel>
+  <TextBlock Text="Корзина" Style="{StaticResource Title}"/>
+  <Border Style="{StaticResource Panel}" Visibility="{Binding Empty,Converter={StaticResource Show}}">
+   <StackPanel>
+    <TextBlock Text="Корзина пока пуста" Style="{StaticResource Heading}"/>
+    <Button Content="Перейти в каталог" Style="{StaticResource Action}" HorizontalAlignment="Left" CommandParameter="catalog"
+     Command="{Binding DataContext.NavigateCommand,RelativeSource={RelativeSource AncestorType={x:Type v:ShellView}}}"/>
+   </StackPanel>
+  </Border>
+  <Grid Visibility="{Binding HasItems,Converter={StaticResource Show}}">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+   <StackPanel>
+    <Border Style="{StaticResource Panel}" Padding="18,16" Margin="0,0,0,12">
+     <StackPanel>
+      <TextBlock Text="Товары" Style="{StaticResource Heading}"/>
+      <ItemsControl ItemsSource="{Binding Lines}">
+       <ItemsControl.ItemTemplate>
+        <DataTemplate>
+         <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,13">
+          <Grid>
+           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+           <StackPanel Margin="0,0,13,0">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Size}" Foreground="{StaticResource Muted}" Margin="0,3,0,0"/>
+            <TextBlock Text="{Binding Recipe}" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
+            <TextBlock Text="{Binding Issue}" Foreground="{StaticResource Tomato}" TextWrapping="Wrap"/>
+            <Button Content="Удалить" Command="{Binding DataContext.RemoveCommand,RelativeSource={RelativeSource AncestorType=UserControl}}"
+             CommandParameter="{Binding}" Style="{StaticResource Secondary}" MinHeight="27" Padding="8,3"
+             HorizontalAlignment="Left" Margin="0,6,0,0"/>
+           </StackPanel>
+           <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Total,StringFormat={}{0:N2} ₽}" HorizontalAlignment="Right" FontWeight="Bold" Margin="0,0,0,7"/>
+            <Grid Background="{StaticResource Soft}">
+             <Grid.ColumnDefinitions><ColumnDefinition Width="31"/><ColumnDefinition Width="30"/><ColumnDefinition Width="31"/></Grid.ColumnDefinitions>
+             <Button Content="−" AutomationProperties.Name="Уменьшить количество"
+              Command="{Binding DataContext.LessCommand,RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+              Style="{StaticResource Secondary}" Padding="4" Margin="0" MinHeight="31"/>
+             <TextBlock Grid.Column="1" Text="{Binding Quantity}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/>
+             <Button Grid.Column="2" Content="+" AutomationProperties.Name="Увеличить количество"
+              Command="{Binding DataContext.MoreCommand,RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+              Style="{StaticResource Secondary}" Padding="4" Margin="0" MinHeight="31"/>
+            </Grid>
+           </StackPanel>
+          </Grid>
+         </Border>
+        </DataTemplate>
+       </ItemsControl.ItemTemplate>
+      </ItemsControl>
+     </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Panel}" Visibility="{Binding Checkout,Converter={StaticResource Show}}">
+     <StackPanel>
+      <TextBlock Text="Доставка и оплата" Style="{StaticResource Heading}" Margin="0,0,0,13"/>
+      <TextBlock Text="Адрес доставки" Style="{StaticResource FieldLabel}"/>
+      <TextBox Text="{Binding Address,UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Field}" MaxLength="200"/>
+      <TextBlock Text="Телефон" Style="{StaticResource FieldLabel}"/>
+      <TextBox Text="{Binding Phone,UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Field}" MaxLength="30"/>
+      <TextBlock Text="Код оплаты" Style="{StaticResource FieldLabel}"/>
+      <TextBox Text="{Binding PaymentCode,UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Field}" MaxLength="4"
+       Width="120" HorizontalAlignment="Left" Margin="0,5,0,5"/>
+      <TextBlock Text="Тестовый код оплаты: 1000" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+     </StackPanel>
+    </Border>
+   </StackPanel>
+   <Border Grid.Column="2" Style="{StaticResource Panel}" VerticalAlignment="Top">
+    <StackPanel>
+     <TextBlock Text="Сумма заказа" Style="{StaticResource Heading}" Margin="0,0,0,16"/>
+     <DockPanel Margin="0,0,0,8">
+      <TextBlock DockPanel.Dock="Right" Text="{Binding Subtotal,StringFormat={}{0:N2} ₽}"/>
+      <TextBlock Text="Товары" Foreground="{StaticResource Muted}"/>
+     </DockPanel>
+     <DockPanel Visibility="{Binding HasDiscount,Converter={StaticResource Show}}" Margin="0,0,0,8">
+      <TextBlock DockPanel.Dock="Right" Text="{Binding Discount,StringFormat='−{0:N2} ₽'}"/>
+      <TextBlock Text="Скидка" Foreground="{StaticResource Muted}"/>
+     </DockPanel>
+     <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,4,0,14" Padding="0,10,0,0">
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Right" Text="{Binding Total,StringFormat={}{0:N2} ₽}" FontSize="20" FontWeight="Bold"/>
+       <TextBlock Text="Итого" FontSize="20" FontWeight="Bold"/>
+      </DockPanel>
+     </Border>
+     <StackPanel Visibility="{Binding Checkout,Converter={StaticResource Show}}">
+      <StackPanel Visibility="{Binding HasCoupons,Converter={StaticResource Show}}">
+       <TextBlock Text="Купон" Style="{StaticResource FieldLabel}"/>
+       <ComboBox ItemsSource="{Binding Coupons}" SelectedItem="{Binding Coupon}" Style="{StaticResource Select}" Margin="0,5,0,8">
+        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Percent,StringFormat='Скидка {0}%'}"/></DataTemplate></ComboBox.ItemTemplate>
+       </ComboBox>
+       <WrapPanel Margin="0,0,0,10">
+        <Button Content="Применить" Command="{Binding ApplyCouponCommand}" Style="{StaticResource Secondary}"/>
+        <Button Content="Снять" Command="{Binding ClearCouponCommand}" Style="{StaticResource Secondary}"/>
+       </WrapPanel>
+      </StackPanel>
+      <Button Content="Оплатить заказ" Command="{Binding PayCommand}" Style="{StaticResource Action}" Margin="0"/>
+     </StackPanel>
+     <Button Content="К оформлению" Command="{Binding CheckoutCommand}" Style="{StaticResource Action}" Margin="0"
+      Visibility="{Binding ShowCheckoutButton,Converter={StaticResource Show}}"/>
+     <Button Content="Обновить сумму" Command="{Binding RefreshCommand}" Style="{StaticResource Secondary}" Margin="0,8,0,0"/>
+    </StackPanel>
+   </Border>
+  </Grid>
+ </StackPanel>
+</UserControl>
